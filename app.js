@@ -224,8 +224,21 @@ function scoreBall(runs,wicket=false){
   const inn=m.innings[m.currentInnings]; if(inn.balls>=18){advanceInnings(m);return}
   pushHistory(m);
   const bat=inn.batsmen[inn.currentBatsman], bowl=inn.bowlers[inn.currentBowler];
-  inn.runs += runs + (wicket?-5:0); inn.balls++; bat.runs+=runs; bat.balls++; bowl.balls++; if(wicket){inn.wickets++;bowl.wickets++;bat.out=true}
+  inn.runs += runs + (wicket?-5:0);
+  inn.balls++;
+  bat.runs += runs;
+  bat.balls++;
+  bowl.balls++;
+  if(wicket){inn.wickets++;bowl.wickets++;bat.out=true}
   inn.ballsLog.push({runs,wicket,bat:bat.name,bowler:bowl.name});
+
+  // Double-wicket strike rules:
+  // 1/3/5 runs change the striker; 0/2/4/6 keep the striker.
+  // A wicket also brings the other batsman on strike.
+  // At the end of every over the strike changes as well.
+  if(wicket || (runs % 2 === 1)) inn.currentBatsman = inn.currentBatsman === 0 ? 1 : 0;
+  if(inn.balls % 6 === 0 && inn.balls < 18) inn.currentBatsman = inn.currentBatsman === 0 ? 1 : 0;
+
   save();
   if(inn.balls>=18)advanceInnings(m); else renderMatch();
 }
